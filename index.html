@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Albuk Global — Universal Promo System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* System UI */
+  --sys-bg: #040506;
+  --sys-panel: #0C0E12;
+  --sys-card: #111418;
+  --sys-border: rgba(255,255,255,0.07);
+  --sys-gold: #D4A017;
+  --sys-gold2: #F5C518;
+  --sys-muted: rgba(255,255,255,0.35);
+  --sys-white: #F8F4EC;
+
+  /* Client brand — editable via JS */
+  --cl-primary: #D4A017;
+  --cl-secondary: #1A5C2A;
+  --cl-accent: #C0392B;
+  --cl-bg: #050608;
+  --cl-text: #F8F4EC;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--sys-bg);
+  color: var(--sys-white);
+  font-family: 'Barlow Condensed', sans-serif;
+  min-height: 100vh;
+}
+
+/* ═══ SHELL HEADER ═══ */
+.shell {
+  background: var(--sys-panel);
+  border-bottom: 1px solid var(--sys-border);
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 300;
+}
+
+.shell-brand { display:flex; align-items:center; gap:10px; }
+
+.shell-logo {
+  width:34px; height:34px; border-radius:8px;
+  background: var(--sys-gold);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Bebas Neue'; font-size:18px; color:#000;
+}
+
+.shell-name { font-family:'Bebas Neue'; font-size:18px; letter-spacing:3px; }
+.shell-sub { font-family:'DM Mono', monospace; font-size:8px; letter-spacing:2px; text-transform:uppercase; color:var(--sys-gold); opacity:.6; }
+
+.shell-pill {
+  font-family:'DM Mono', monospace; font-size:9px;
+  letter-spacing:2px; text-transform:uppercase;
+  color:rgba(37,211,102,.7); border:1px solid rgba(37,211,102,.25);
+  padding:4px 10px; border-radius:20px;
+  display:flex; align-items:center; gap:6px;
+}
+
+.live-dot { width:6px; height:6px; border-radius:50%; background:#25D366; animation:blink 1.2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.15} }
+
+/* ═══ TEMPLATE TABS ═══ */
+.tab-bar {
+  background: var(--sys-panel);
+  border-bottom: 1px solid var(--sys-border);
+  display:flex; overflow-x:auto; padding:0 12px; gap:2px;
+  scrollbar-width:none; position:sticky; top:63px; z-index:200;
+}
+.tab-bar::-webkit-scrollbar { display:none; }
+
+.tb {
+  background:none; border:none;
+  border-bottom:3px solid transparent;
+  color:var(--sys-muted);
+  font-family:'DM Mono', monospace; font-size:9px;
+  letter-spacing:2px; text-transform:uppercase;
+  padding:12px 14px 9px; cursor:pointer; white-space:nowrap; transition:all .2s;
+}
+.tb:hover { color:var(--sys-white); }
+.tb.active { color:var(--sys-gold); border-bottom-color:var(--sys-gold); }
+
+/* ═══ MAIN LAYOUT ═══ */
+.main { display:grid; grid-template-columns:320px 1fr; min-height:calc(100vh - 110px); }
+@media(max-width:720px) { .main { grid-template-columns:1fr; } .preview-col { order:-1; } }
+
+/* ═══ INPUT PANEL ═══ */
+.input-col {
+  background: var(--sys-panel);
+  border-right: 1px solid var(--sys-border);
+  padding: 20px 18px;
+  overflow-y: auto;
+  max-height: calc(100vh - 110px);
+  position: sticky; top: 110px;
+}
+
+.ip-sec { margin-bottom:22px; }
+
+.ip-lbl {
+  font-family:'DM Mono', monospace; font-size:9px;
+  letter-spacing:3px; text-transform:uppercase;
+  color:var(--sys-gold); margin-bottom:10px;
+  display:flex; align-items:center; gap:8px;
+}
+.ip-lbl::after { content:''; flex:1; height:1px; background:rgba(212,160,23,.15); }
+
+.field { margin-bottom:9px; }
+.fl { font-family:'DM Mono', monospace; font-size:8px; letter-spacing:2px; text-transform:uppercase; color:var(--sys-muted); margin-bottom:4px; display:block; }
+
+.fi {
+  width:100%; background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08); border-radius:6px;
+  padding:8px 11px; color:var(--sys-white);
+  font-family:'Barlow Condensed', sans-serif; font-size:14px; font-weight:600;
+  outline:none; transition:border-color .2s;
+}
+.fi:focus { border-color:rgba(212,160,23,.4); background:rgba(212,160,23,.04); }
+
+/* Color picker row */
+.color-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.color-field { display:flex; flex-direction:column; gap:4px; }
+.color-field label { font-family:'DM Mono', monospace; font-size:8px; letter-spacing:2px; text-transform:uppercase; color:var(--sys-muted); }
+.ci {
+  width:100%; height:36px; border-radius:6px; border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04); cursor:pointer; padding:2px;
+}
+
+/* Product rows */
+.cat-block { background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.05); border-radius:8px; padding:10px; margin-bottom:9px; }
+.cat-head { display:flex; gap:6px; margin-bottom:8px; }
+.cat-emoji { width:36px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:5px; padding:4px; color:var(--sys-white); font-size:14px; text-align:center; outline:none; }
+.cat-name { flex:1; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:5px; padding:6px 9px; color:var(--sys-white); font-family:'Barlow Condensed', sans-serif; font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; outline:none; }
+.cat-name:focus { border-color:rgba(212,160,23,.35); }
+
+.prod-row { display:grid; grid-template-columns:1fr 80px 26px; gap:5px; margin-bottom:5px; align-items:center; }
+.prod-row input { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); border-radius:5px; padding:7px 9px; color:var(--sys-white); font-family:'Barlow Condensed', sans-serif; font-size:13px; font-weight:600; outline:none; width:100%; }
+.prod-row input:focus { border-color:rgba(212,160,23,.35); }
+.prod-row .pri { text-align:right; color:var(--sys-gold2); }
+
+.del-btn { background:rgba(220,38,38,.1); border:1px solid rgba(220,38,38,.2); color:rgba(220,38,38,.6); border-radius:5px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:13px; transition:all .2s; }
+.del-btn:hover { background:rgba(220,38,38,.25); color:#FF6060; }
+
+.add-btn { width:100%; background:rgba(212,160,23,.07); border:1px dashed rgba(212,160,23,.25); color:rgba(212,160,23,.5); border-radius:5px; padding:7px; font-family:'DM Mono', monospace; font-size:8px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:all .2s; margin-top:3px; }
+.add-btn:hover { background:rgba(212,160,23,.14); color:var(--sys-gold); }
+
+.add-cat-btn { width:100%; background:rgba(37,211,102,.06); border:1px dashed rgba(37,211,102,.2); color:rgba(37,211,102,.5); border-radius:6px; padding:9px; font-family:'DM Mono', monospace; font-size:8px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:all .2s; margin-top:6px; }
+.add-cat-btn:hover { background:rgba(37,211,102,.12); color:rgba(37,211,102,.9); }
+
+.tip { background:rgba(37,211,102,.06); border:1px solid rgba(37,211,102,.15); border-radius:8px; padding:11px; margin-top:14px; }
+.tip p { font-family:'DM Mono', monospace; font-size:8px; letter-spacing:1px; line-height:1.8; color:rgba(37,211,102,.55); }
+
+/* ═══ PREVIEW COLUMN ═══ */
+.preview-col {
+  padding: 28px 20px;
+  display: flex; flex-direction:column; align-items:center; gap:14px;
+  background: var(--sys-bg);
+}
+
+.prev-label { font-family:'DM Mono', monospace; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--sys-muted); text-align:center; }
+
+/* Card frame 9:16 */
+.cf {
+  width: 272px; aspect-ratio:9/16;
+  border-radius:16px; overflow:hidden;
+  position:relative; flex-shrink:0;
+  box-shadow: 0 0 0 1px rgba(212,160,23,.18), 0 28px 70px rgba(0,0,0,.9);
+}
+
+.cf::after {
+  content:'Concept by Albuk Global';
+  position:absolute; bottom:9px; left:50%; transform:translateX(-50%);
+  font-family:'DM Mono', monospace; font-size:7px; letter-spacing:2px; text-transform:uppercase;
+  color:rgba(255,255,255,.18); background:rgba(0,0,0,.35);
+  padding:3px 10px; border-radius:20px; white-space:nowrap; pointer-events:none; z-index:999;
+}
+
+.cf.light-wm::after { color:rgba(0,0,0,.15); background:rgba(255,255,255,.28); }
+
+/* Pages */
+.tpl-page { display:none; width:100%; flex-direction:column; align-items:center; gap:14px; }
+.tpl-page.active { display:flex; }
+
+/* Caption box */
+.cap-box { background:var(--sys-panel); border:1px solid var(--sys-border); border-radius:10px; padding:16px; max-width:272px; width:100%; }
+.cap-lbl { font-family:'DM Mono', monospace; font-size:8px; letter-spacing:3px; text-transform:uppercase; color:var(--sys-gold); margin-bottom:9px; }
+.cap-txt { font-family:'DM Mono', monospace; font-size:9px; line-height:1.9; color:rgba(248,244,236,.55); white-space:pre-line; }
+.copy-btn { width:100%; margin-top:10px; background:rgba(37,211,102,.09); border:1px solid rgba(37,211,102,.22); color:rgba(37,211,102,.75); font-family:'DM Mono', monospace; font-size:8px; letter-spacing:2px; text-transform:uppercase; padding:8px; border-radius:6px; cursor:pointer; transition:all .2s; }
+.copy-btn:hover { background:rgba(37,211,102,.18); color:#25D366; }
+.copy-btn.ok { background:rgba(37,211,102,.22); color:#25D366; }
+
+.sc-hint { font-family:'DM Mono', monospace; font-size:8px; letter-spacing:2px; text-transform:uppercase; color:rgba(212,160,23,.3); text-align:center; }
+
+/* ════════════════════════════════
+   TEMPLATE 1 — DAILY HOT DEALS
+════════════════════════════════ */
+.t1 { height:100%; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+
+.t1-glow { position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(ellipse 110% 45% at 50% 0%, rgba(var(--cl-primary-rgb),.18) 0%, transparent 55%);
+}
+.t1-grid { position:absolute; inset:0; pointer-events:none;
+  background-image: linear-gradient(rgba(212,160,23,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(212,160,23,.035) 1px, transparent 1px);
+  background-size:22px 22px;
+}
+.t1-inner { position:relative; z-index:5; display:flex; flex-direction:column; height:100%; }
+
+.t1h { padding:13px 14px 10px; position:relative; overflow:hidden; flex-shrink:0; }
+.t1h::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(45deg,transparent,transparent 5px,rgba(0,0,0,.05) 5px,rgba(0,0,0,.05) 10px); }
+.t1h-top { position:relative; display:flex; align-items:center; justify-content:space-between; }
+.t1h-brand { font-family:'Bebas Neue'; font-size:11px; letter-spacing:2px; color:rgba(0,0,0,.55); }
+.t1h-main { position:relative; margin-top:3px; text-align:center; }
+.t1h-title { font-family:'Bebas Neue'; font-size:21px; letter-spacing:2px; color:#000; line-height:1; }
+.t1h-date { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:2px; color:rgba(0,0,0,.4); text-transform:uppercase; margin-top:2px; }
+
+.t1-body { flex:1; padding:9px 11px 0; display:flex; flex-direction:column; gap:7px; overflow:hidden; }
+.t1-cat-lbl { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:3px; text-transform:uppercase; margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,.15); }
+.t1-items { display:flex; flex-direction:column; gap:3px; }
+.t1-item { display:flex; align-items:center; justify-content:space-between; border-radius:5px; padding:6px 8px; }
+.t1-iname { font-size:11px; font-weight:600; letter-spacing:.2px; }
+.t1-iprice { font-family:'Bebas Neue'; font-size:16px; letter-spacing:.5px; }
+.t1-ikes { font-family:'DM Mono', monospace; font-size:6px; opacity:.45; margin-left:1px; }
+
+.t1-div { height:1px; margin:2px 11px; flex-shrink:0; }
+.t1-foot { padding:8px 11px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.t1-del { font-size:9px; font-weight:700; letter-spacing:.3px; text-transform:uppercase; }
+.t1-cta { font-family:'Bebas Neue'; font-size:13px; letter-spacing:1.5px; padding:5px 11px; border-radius:4px; }
+
+/* ════════════════════════════════
+   TEMPLATE 2 — FLASH DEAL
+════════════════════════════════ */
+.t2 { height:100%; display:flex; flex-direction:column; position:relative; overflow:hidden; background:#060204; }
+.t2-burst { position:absolute; inset:0; pointer-events:none; animation:t2p 2s ease-in-out infinite alternate; }
+@keyframes t2p { from{opacity:.55} to{opacity:1} }
+.t2-scan { position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,.011) 3px,rgba(255,255,255,.011) 4px); }
+.t2-inner { position:relative; z-index:5; display:flex; flex-direction:column; height:100%; }
+
+.t2-alarm { padding:7px 11px; display:flex; align-items:center; justify-content:center; gap:6px; flex-shrink:0; animation:t2a 1.5s ease-in-out infinite; }
+@keyframes t2a { 0%,100%{opacity:1} 50%{opacity:.65} }
+.t2-adot { width:6px; height:6px; border-radius:50%; background:#fff; animation:t2d 1s ease-in-out infinite; }
+@keyframes t2d { 0%,100%{opacity:1} 50%{opacity:.1} }
+.t2-atxt { font-family:'Bebas Neue'; font-size:12px; letter-spacing:3px; color:#fff; }
+
+.t2-hero { padding:10px 13px 7px; text-align:center; flex-shrink:0; }
+.t2-logo { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:4px; text-transform:uppercase; opacity:.4; margin-bottom:5px; }
+.t2-hl { font-family:'Bebas Neue'; line-height:.9; letter-spacing:2px; }
+.t2-hl .tg { font-size:44px; display:block; }
+.t2-hl .tr { font-size:28px; display:block; }
+
+.t2-timer { margin:5px 11px; border-radius:6px; padding:5px 9px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.t2-tlbl { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:2px; text-transform:uppercase; opacity:.7; }
+.t2-tval { font-family:'Bebas Neue'; font-size:17px; letter-spacing:2px; }
+
+.t2-items { flex:1; padding:0 11px; display:flex; flex-direction:column; gap:4px; overflow:hidden; }
+.t2-item { display:flex; align-items:center; gap:7px; border-radius:0 7px 7px 0; padding:7px 9px; }
+.t2-fire { font-size:13px; flex-shrink:0; }
+.t2-iname { font-size:12px; font-weight:700; flex:1; }
+.t2-ipc { text-align:right; }
+.t2-iprice { font-family:'Bebas Neue'; font-size:19px; line-height:1; }
+.t2-ikes { font-family:'DM Mono', monospace; font-size:6px; opacity:.4; }
+
+.t2-stock { margin:6px 11px; flex-shrink:0; border-radius:5px; padding:6px 9px; display:flex; align-items:center; gap:5px; }
+.t2-stxt { font-size:9px; font-weight:700; letter-spacing:.3px; text-transform:uppercase; }
+
+.t2-foot { padding:9px 11px; flex-shrink:0; text-align:center; }
+.t2-url { font-family:'Bebas Neue'; font-size:17px; letter-spacing:3px; display:block; }
+.t2-sub { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:1.5px; text-transform:uppercase; opacity:.35; margin-top:2px; }
+
+/* ════════════════════════════════
+   TEMPLATE 3 — CATEGORY CAMPAIGN
+════════════════════════════════ */
+.t3 { height:100%; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+.t3-strip { padding:8px 11px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.t3-brand { font-family:'Bebas Neue'; font-size:13px; letter-spacing:3px; }
+.t3-tag { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:2px; text-transform:uppercase; opacity:.35; }
+
+.t3-ribbon { padding:8px 11px; position:relative; flex-shrink:0; overflow:hidden; }
+.t3-ribbon::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(0,0,0,.06) 4px,rgba(0,0,0,.06) 8px); }
+.t3-rib-in { position:relative; text-align:center; }
+.t3-rib-title { font-family:'Bebas Neue'; font-size:19px; letter-spacing:2px; line-height:1; }
+.t3-rib-sub { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:2px; text-transform:uppercase; opacity:.38; }
+
+.t3-hero { padding:12px 12px 9px; text-align:center; flex-shrink:0; }
+.t3-icon { font-size:36px; display:block; margin-bottom:3px; }
+.t3-cname { font-family:'Bebas Neue'; font-size:23px; letter-spacing:2px; line-height:1; }
+.t3-csub { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:2px; text-transform:uppercase; opacity:.3; margin-top:2px; }
+
+.t3-items { flex:1; padding:7px 11px 5px; display:flex; flex-direction:column; gap:4px; overflow:hidden; }
+.t3-item { display:flex; align-items:center; justify-content:space-between; border-radius:6px; padding:7px 9px; }
+.t3-check { font-size:11px; margin-right:6px; flex-shrink:0; }
+.t3-iname { font-size:12px; font-weight:700; flex:1; }
+.t3-pill { font-family:'Bebas Neue'; font-size:14px; letter-spacing:.5px; padding:2px 8px; border-radius:3px; white-space:nowrap; }
+
+.t3-notice { margin:0 11px 5px; padding:5px 9px; flex-shrink:0; border-radius:5px; text-align:center; }
+.t3-ntxt { font-size:9px; font-weight:700; letter-spacing:.3px; text-transform:uppercase; }
+
+.t3-foot { padding:9px 11px; flex-shrink:0; text-align:center; }
+.t3-url { font-family:'Bebas Neue'; font-size:15px; letter-spacing:3px; display:block; }
+.t3-app { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:2px; text-transform:uppercase; opacity:.3; margin-top:2px; }
+
+/* ════════════════════════════════
+   TEMPLATE 4 — FESTIVE / HOLIDAY
+════════════════════════════════ */
+.t4 { height:100%; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+.t4-stars { position:absolute; inset:0; pointer-events:none; }
+.t4-glow { position:absolute; inset:0; pointer-events:none; }
+.t4-decor { position:absolute; top:12px; right:13px; font-size:24px; opacity:.9; filter:drop-shadow(0 0 8px rgba(255,200,50,.5)); animation:t4f 3s ease-in-out infinite alternate; z-index:6; }
+@keyframes t4f { from{transform:translateY(0)} to{transform:translateY(-5px)} }
+.t4-inner { position:relative; z-index:5; display:flex; flex-direction:column; height:100%; }
+
+.t4h { flex-shrink:0; padding:14px 13px 9px; text-align:center; }
+.t4h-badge { display:inline-flex; align-items:center; gap:5px; border-radius:20px; padding:3px 11px; margin-bottom:7px; font-family:'DM Mono', monospace; font-size:7px; letter-spacing:3px; text-transform:uppercase; }
+.t4h-occasion { font-family:'Bebas Neue'; font-size:12px; letter-spacing:4px; display:block; }
+.t4h-title { font-family:'Bebas Neue'; font-size:28px; letter-spacing:2px; line-height:.93; margin-bottom:5px; }
+.t4h-title .t4a { display:block; font-size:34px; }
+.t4h-rule { width:45px; height:1px; margin:5px auto 4px; }
+.t4h-sub { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:3px; text-transform:uppercase; opacity:.4; }
+
+.t4-items { flex:1; padding:5px 12px; display:flex; flex-direction:column; gap:4px; overflow:hidden; }
+.t4-item { display:flex; align-items:center; justify-content:space-between; border-radius:6px; padding:6px 9px; position:relative; overflow:hidden; }
+.t4-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:2px; }
+.t4-iname { font-size:11px; font-weight:700; flex:1; padding-left:6px; letter-spacing:.2px; }
+.t4-iright { text-align:right; }
+.t4-iprice { font-family:'Bebas Neue'; font-size:17px; line-height:1; }
+.t4-ikes { font-family:'DM Mono', monospace; font-size:6px; opacity:.38; }
+
+.t4-ornament { flex-shrink:0; text-align:center; padding:3px 0; font-size:9px; letter-spacing:5px; opacity:.25; }
+.t4-foot { flex-shrink:0; padding:8px 13px; }
+.t4-greeting { font-family:'Bebas Neue'; font-size:12px; letter-spacing:3px; text-align:center; display:block; margin-bottom:5px; }
+.t4-foot-row { display:flex; align-items:center; justify-content:space-between; }
+.t4-del { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.3px; }
+.t4-cta { font-family:'Bebas Neue'; font-size:12px; letter-spacing:1.5px; padding:5px 12px; border-radius:4px; }
+.t4-brand { text-align:center; margin-top:5px; font-family:'DM Mono', monospace; font-size:7px; letter-spacing:2px; text-transform:uppercase; opacity:.2; }
+
+/* ════════════════════════════════
+   TEMPLATE 5 — WEEKEND SPECIAL
+════════════════════════════════ */
+.t5 { height:100%; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+.t5-inner { position:relative; z-index:5; display:flex; flex-direction:column; height:100%; }
+
+.t5-top { flex-shrink:0; padding:12px 13px 10px; }
+.t5-top-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.t5-brand { font-family:'Bebas Neue'; font-size:14px; letter-spacing:3px; }
+.t5-day-badge { font-family:'Bebas Neue'; font-size:11px; letter-spacing:3px; padding:4px 10px; border-radius:4px; }
+.t5-headline { font-family:'Bebas Neue'; font-size:36px; line-height:.9; letter-spacing:2px; margin-bottom:4px; }
+.t5-headline .wk-accent { display:block; font-size:44px; }
+.t5-sub { font-family:'DM Mono', monospace; font-size:8px; letter-spacing:3px; text-transform:uppercase; opacity:.45; margin-bottom:10px; }
+.t5-rule { height:2px; border-radius:2px; margin-bottom:10px; }
+
+.t5-items { flex:1; padding:0 13px; display:flex; flex-direction:column; gap:5px; overflow:hidden; }
+.t5-cat-head { font-family:'DM Mono', monospace; font-size:7px; letter-spacing:3px; text-transform:uppercase; opacity:.5; margin-bottom:3px; padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,.08); }
+.t5-item { display:flex; align-items:center; justify-content:space-between; border-radius:6px; padding:7px 9px; }
+.t5-iname { font-size:12px; font-weight:700; flex:1; }
+.t5-iprice { font-family:'Bebas Neue'; font-size:17px; letter-spacing:.5px; }
+.t5-ikes { font-family:'DM Mono', monospace; font-size:6px; opacity:.4; margin-left:1px; }
+
+.t5-foot { flex-shrink:0; padding:10px 13px; display:flex; align-items:center; justify-content:space-between; }
+.t5-url { font-family:'Bebas Neue'; font-size:16px; letter-spacing:3px; }
+.t5-cta { font-family:'Bebas Neue'; font-size:13px; letter-spacing:1.5px; padding:6px 14px; border-radius:5px; }
+</style>
+</head>
+<body>
+
+<!-- SHELL -->
+<div class="shell">
+  <div class="shell-brand">
+    <div class="shell-logo">AG</div>
+    <div>
+      <div class="shell-name">Universal Promo System</div>
+      <span class="shell-sub">Albuk Global · Any Client · Any Business</span>
+    </div>
+  </div>
+  <div class="shell-pill"><div class="live-dot"></div>Live Preview</div>
+</div>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tb active" onclick="sw('t1',this)">🔥 Daily Deals</button>
+  <button class="tb" onclick="sw('t2',this)">⚡ Flash Deal</button>
+  <button class="tb" onclick="sw('t3',this)">🛒 Category</button>
+  <button class="tb" onclick="sw('t4',this)">🎉 Festive</button>
+  <button class="tb" onclick="sw('t5',this)">🗓 Weekend</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ═══ INPUT PANEL ═══ -->
+  <div class="input-col" id="inputPanel">
+
+    <!-- ── BRAND SETUP (shared) ── -->
+    <div class="ip-sec" id="brand-setup">
+      <div class="ip-lbl">Business Details</div>
+
+      <div class="field">
+        <span class="fl">Company / Brand Name</span>
+        <input class="fi" id="g-brand" value="Milkah Supply Line" oninput="applyBrand()">
+      </div>
+      <div class="field">
+        <span class="fl">Tagline / Location</span>
+        <input class="fi" id="g-tag" value="Mlolongo · Syokimau · Athi River" oninput="applyBrand()">
+      </div>
+      <div class="field">
+        <span class="fl">Website / Order Link</span>
+        <input class="fi" id="g-url" value="WhatsApp to Order" oninput="applyBrand()">
+      </div>
+      <div class="field">
+        <span class="fl">App / Platform Name</span>
+        <input class="fi" id="g-app" value="Order via WhatsApp" oninput="applyBrand()">
+      </div>
+      <div class="field">
+        <span class="fl">Delivery Note</span>
+        <input class="fi" id="g-del" value="🚚 Fast Delivery Available" oninput="applyBrand()">
+      </div>
+
+      <div class="ip-lbl" style="margin-top:14px">Brand Colours</div>
+      <div class="color-row">
+        <div class="color-field">
+          <label>Primary (Header)</label>
+          <input type="color" class="ci" id="c-primary" value="#D4A017" oninput="applyColors()">
+        </div>
+        <div class="color-field">
+          <label>Secondary (BG)</label>
+          <input type="color" class="ci" id="c-secondary" value="#050608" oninput="applyColors()">
+        </div>
+        <div class="color-field">
+          <label>Accent (Price/CTA)</label>
+          <input type="color" class="ci" id="c-accent" value="#F5C518" oninput="applyColors()">
+        </div>
+        <div class="color-field">
+          <label>Text on Header</label>
+          <input type="color" class="ci" id="c-text" value="#000000" oninput="applyColors()">
+        </div>
+      </div>
+    </div>
+
+    <!-- ── T1 INPUTS ── -->
+    <div id="inp-t1">
+      <div class="ip-sec">
+        <div class="ip-lbl">Post Info</div>
+        <div class="field"><span class="fl">Post Title</span><input class="fi" id="t1-title" value="TODAY'S HOT DEALS" oninput="u('t1h-title',this.value);genCap()"></div>
+        <div class="field"><span class="fl">Date</span><input class="fi" id="t1-date" value="Friday · 30 May 2025" oninput="u('t1h-date',this.value);genCap()"></div>
+        <div class="field"><span class="fl">CTA Button</span><input class="fi" id="t1-cta-txt" value="ORDER NOW" oninput="u('t1-cta',this.value)"></div>
+      </div>
+      <div class="ip-sec">
+        <div class="ip-lbl">Categories & Products</div>
+        <div id="t1-cats"></div>
+        <button class="add-cat-btn" onclick="addCat('t1')">+ Add Category</button>
+      </div>
+      <div class="tip"><p>💡 Max 3 categories · Max 3 items each · Post at 8 AM daily</p></div>
+    </div>
+
+    <!-- ── T2 INPUTS ── -->
+    <div id="inp-t2" style="display:none">
+      <div class="ip-sec">
+        <div class="ip-lbl">Flash Deal Info</div>
+        <div class="field"><span class="fl">Alarm Bar Text</span><input class="fi" id="t2-alarm" value="⚡ FLASH DEAL — TODAY ONLY ⚡" oninput="u('t2-atxt',this.value);genCap()"></div>
+        <div class="field"><span class="fl">Headline Top</span><input class="fi" id="t2-hl1" value="GRAB" oninput="u('t2-hl-top',this.value)"></div>
+        <div class="field"><span class="fl">Headline Bottom</span><input class="fi" id="t2-hl2" value="BEFORE IT'S GONE" oninput="u('t2-hl-bot',this.value)"></div>
+        <div class="field"><span class="fl">Deadline Text</span><input class="fi" id="t2-timer" value="TODAY ONLY" oninput="u('t2-tval',this.value)"></div>
+        <div class="field"><span class="fl">Stock Warning</span><input class="fi" id="t2-stock-txt" value="⚠️ Limited stock — order now!" oninput="u('t2-stxt',this.value)"></div>
+      </div>
+      <div class="ip-sec">
+        <div class="ip-lbl">Flash Products</div>
+        <div id="t2-prods"></div>
+        <button class="add-btn" onclick="addProd('t2')">+ Add Product</button>
+      </div>
+      <div class="tip"><p>💡 Max 5 products · Post Wednesday 12 PM · Use once per week only</p></div>
+    </div>
+
+    <!-- ── T3 INPUTS ── -->
+    <div id="inp-t3" style="display:none">
+      <div class="ip-sec">
+        <div class="ip-lbl">Category Info</div>
+        <div class="field"><span class="fl">Category Emoji</span><input class="fi" id="t3-emoji" value="🌾" maxlength="2" oninput="u('t3-icon',this.value)"></div>
+        <div class="field"><span class="fl">Category Name</span><input class="fi" id="t3-catname" value="GRAINS & FLOUR" oninput="u('t3-cname',this.value);genCap()"></div>
+        <div class="field"><span class="fl">Ribbon Headline</span><input class="fi" id="t3-ribbon" value="🌾 WEEKLY FLOUR OFFERS" oninput="u('t3-rib-title',this.value)"></div>
+        <div class="field"><span class="fl">Stock Notice</span><input class="fi" id="t3-notice-txt" value="⚡ Order before stock runs low" oninput="u('t3-ntxt',this.value)"></div>
+      </div>
+      <div class="ip-sec">
+        <div class="ip-lbl">Products</div>
+        <div id="t3-prods"></div>
+        <button class="add-btn" onclick="addProd('t3')">+ Add Product</button>
+      </div>
+      <div class="tip"><p>💡 One category per post · Rotate daily · Post at 1 PM</p></div>
+    </div>
+
+    <!-- ── T4 INPUTS ── -->
+    <div id="inp-t4" style="display:none">
+      <div class="ip-sec">
+        <div class="ip-lbl">Holiday Info</div>
+        <div class="field"><span class="fl">Occasion Name</span><input class="fi" id="t4-occasion" value="Eid Al-Adha" oninput="u('t4h-occasion',this.value);genCap()"></div>
+        <div class="field"><span class="fl">Headline Line 1</span><input class="fi" id="t4-hl1" value="SPECIAL" oninput="u('t4h-hl1',this.value)"></div>
+        <div class="field"><span class="fl">Headline Line 2 (Large)</span><input class="fi" id="t4-hl2" value="OFFERS" oninput="u('t4h-hl2',this.value)"></div>
+        <div class="field"><span class="fl">Festive Greeting</span><input class="fi" id="t4-greeting" value="🌙 Eid Mubarak from us all!" oninput="u('t4-greeting-txt',this.value);genCap()"></div>
+        <div class="field"><span class="fl">Occasion Emoji</span><input class="fi" id="t4-decor" value="🌙" maxlength="2" oninput="u('t4-decor-el',this.value)"></div>
+      </div>
+      <div class="ip-sec">
+        <div class="ip-lbl">Featured Products</div>
+        <div id="t4-prods"></div>
+        <button class="add-btn" onclick="addProd('t4')">+ Add Product</button>
+      </div>
+      <div class="tip"><p>💡 Change emoji: 🎄 Christmas · 🥚 Easter · 🇰🇪 National Days · 🎆 New Year</p></div>
+    </div>
+
+    <!-- ── T5 INPUTS ── -->
+    <div id="inp-t5" style="display:none">
+      <div class="ip-sec">
+        <div class="ip-lbl">Weekend Info</div>
+        <div class="field"><span class="fl">Weekend Label</span><input class="fi" id="t5-day" value="WEEKEND" oninput="u('t5-day-badge',this.value)"></div>
+        <div class="field"><span class="fl">Headline Line 1</span><input class="fi" id="t5-hl1" value="STOCK UP" oninput="u('t5-hl1-el',this.value)"></div>
+        <div class="field"><span class="fl">Headline Line 2 (Large)</span><input class="fi" id="t5-hl2" value="THIS WEEKEND" oninput="u('t5-hl2-el',this.value)"></div>
+        <div class="field"><span class="fl">Subtitle</span><input class="fi" id="t5-sub" value="Best prices before the week ends" oninput="u('t5-sub-el',this.value)"></div>
+      </div>
+      <div class="ip-sec">
+        <div class="ip-lbl">Weekend Categories & Products</div>
+        <div id="t5-cats"></div>
+        <button class="add-cat-btn" onclick="addCat('t5')">+ Add Category</button>
+      </div>
+      <div class="tip"><p>💡 Post Saturday 8 AM · Mix best sellers from the week · Drive weekend orders</p></div>
+    </div>
+
+  </div>
+
+  <!-- ═══ PREVIEW COLUMN ═══ -->
+  <div class="preview-col">
+
+    <div class="prev-label">Live Preview · 9:16 Story Format</div>
+
+    <!-- T1 PREVIEW -->
+    <div class="tpl-page active" id="prev-t1">
+      <div class="cf">
+        <div class="t1" id="t1-card">
+          <div class="t1-glow"></div>
+          <div class="t1-grid"></div>
+          <div class="t1-inner">
+            <div class="t1h" id="t1h-el">
+              <div class="t1h-top">
+                <span class="t1h-brand" id="t1h-brand">Milkah Supply Line</span>
+                <span style="font-size:12px">🔥🔥</span>
+                <span class="t1h-brand" id="t1h-brand2">Supplier</span>
+              </div>
+              <div class="t1h-main">
+                <div class="t1h-title" id="t1h-title">TODAY'S HOT DEALS</div>
+                <div class="t1h-date" id="t1h-date">Friday · 30 May 2025</div>
+              </div>
+            </div>
+            <div class="t1-body" id="t1-body-preview"></div>
+            <div class="t1-div" id="t1-div-el"></div>
+            <div class="t1-foot" id="t1-foot-el">
+              <div class="t1-del" id="t1-del-el">🚚 Fast Delivery</div>
+              <div class="t1-cta" id="t1-cta">ORDER NOW</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cap-box"><div class="cap-lbl">📋 WhatsApp Caption</div><div class="cap-txt" id="cap-t1"></div><button class="copy-btn" onclick="cpCap('cap-t1',this)">Copy Caption</button></div>
+      <div class="sc-hint">Screenshot the card above to share</div>
+    </div>
+
+    <!-- T2 PREVIEW -->
+    <div class="tpl-page" id="prev-t2">
+      <div class="cf">
+        <div class="t2" id="t2-card">
+          <div class="t2-burst" id="t2-burst-el"></div>
+          <div class="t2-scan"></div>
+          <div class="t2-inner">
+            <div class="t2-alarm" id="t2-alarm-el">
+              <div class="t2-adot"></div>
+              <div class="t2-atxt" id="t2-atxt">⚡ FLASH DEAL — TODAY ONLY ⚡</div>
+              <div class="t2-adot"></div>
+            </div>
+            <div class="t2-hero">
+              <div class="t2-logo" id="t2-logo">MILKAH SUPPLY LINE</div>
+              <div class="t2-hl">
+                <span class="tg" id="t2-hl-top">GRAB</span>
+                <span class="tr" id="t2-hl-bot">BEFORE IT'S GONE</span>
+              </div>
+            </div>
+            <div class="t2-timer" id="t2-timer-el">
+              <span class="t2-tlbl">⏳ Offer Ends</span>
+              <span class="t2-tval" id="t2-tval">TODAY ONLY</span>
+            </div>
+            <div class="t2-items" id="t2-items-preview"></div>
+            <div class="t2-stock" id="t2-stock-el">
+              <span style="font-size:11px">⚠️</span>
+              <span class="t2-stxt" id="t2-stxt">⚠️ Limited stock — order now!</span>
+            </div>
+            <div class="t2-foot" id="t2-foot-el">
+              <span class="t2-url" id="t2-url">WhatsApp to Order</span>
+              <div class="t2-sub" id="t2-sub-el">📲 Order via WhatsApp</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cap-box"><div class="cap-lbl">📋 WhatsApp Caption</div><div class="cap-txt" id="cap-t2"></div><button class="copy-btn" onclick="cpCap('cap-t2',this)">Copy Caption</button></div>
+      <div class="sc-hint">Screenshot the card above to share</div>
+    </div>
+
+    <!-- T3 PREVIEW -->
+    <div class="tpl-page" id="prev-t3">
+      <div class="cf light-wm">
+        <div class="t3" id="t3-card">
+          <div class="t3-strip" id="t3-strip-el">
+            <span class="t3-brand" id="t3-brand">MILKAH SUPPLY LINE</span>
+            <span class="t3-tag" id="t3-tag">Wholesale Supplier</span>
+          </div>
+          <div class="t3-ribbon" id="t3-ribbon-el">
+            <div class="t3-rib-in">
+              <div class="t3-rib-title" id="t3-rib-title">🌾 WEEKLY FLOUR OFFERS</div>
+              <div class="t3-rib-sub">Fresh Stock · Available Now</div>
+            </div>
+          </div>
+          <div class="t3-hero" id="t3-hero-el">
+            <span class="t3-icon" id="t3-icon">🌾</span>
+            <div class="t3-cname" id="t3-cname">GRAINS & FLOUR</div>
+            <div class="t3-csub">Best prices this week</div>
+          </div>
+          <div class="t3-items" id="t3-items-preview"></div>
+          <div class="t3-notice" id="t3-notice-el">
+            <span class="t3-ntxt" id="t3-ntxt">⚡ Order before stock runs low</span>
+          </div>
+          <div class="t3-foot" id="t3-foot-el">
+            <span class="t3-url" id="t3-url">WhatsApp to Order</span>
+            <div class="t3-app" id="t3-app">📲 Order via WhatsApp</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap-box"><div class="cap-lbl">📋 WhatsApp Caption</div><div class="cap-txt" id="cap-t3"></div><button class="copy-btn" onclick="cpCap('cap-t3',this)">Copy Caption</button></div>
+      <div class="sc-hint">Screenshot the card above to share</div>
+    </div>
+
+    <!-- T4 PREVIEW -->
+    <div class="tpl-page" id="prev-t4">
+      <div class="cf">
+        <div class="t4" id="t4-card">
+          <div class="t4-stars" id="t4-stars-el"></div>
+          <div class="t4-glow" id="t4-glow-el"></div>
+          <div class="t4-decor" id="t4-decor-el">🌙</div>
+          <div class="t4-inner">
+            <div class="t4h">
+              <div class="t4h-badge" id="t4h-badge-el">
+                <span>✨</span>
+                <span id="t4h-occasion">Eid Al-Adha</span>
+              </div>
+              <div class="t4h-title">
+                <span id="t4h-hl1">SPECIAL</span>
+                <span class="t4a" id="t4h-hl2">OFFERS</span>
+              </div>
+              <div class="t4h-rule" id="t4h-rule-el"></div>
+              <div class="t4h-sub" id="t4h-sub-el">Milkah Supply Line</div>
+            </div>
+            <div class="t4-items" id="t4-items-preview"></div>
+            <div class="t4-ornament">· · · · · · · ·</div>
+            <div class="t4-foot" id="t4-foot-el">
+              <span class="t4-greeting" id="t4-greeting-txt">🌙 Eid Mubarak from us all!</span>
+              <div class="t4-foot-row">
+                <div class="t4-del" id="t4-del-el">🚚 Fast Delivery</div>
+                <div class="t4-cta" id="t4-cta-el">ORDER NOW</div>
+              </div>
+              <div class="t4-brand" id="t4-brand-el">milkah supply line</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cap-box"><div class="cap-lbl">📋 WhatsApp Caption</div><div class="cap-txt" id="cap-t4"></div><button class="copy-btn" onclick="cpCap('cap-t4',this)">Copy Caption</button></div>
+      <div class="sc-hint">Screenshot the card above to share</div>
+    </div>
+
+    <!-- T5 PREVIEW -->
+    <div class="tpl-page" id="prev-t5">
+      <div class="cf">
+        <div class="t5" id="t5-card">
+          <div class="t5-inner">
+            <div class="t5-top" id="t5-top-el">
+              <div class="t5-top-row">
+                <span class="t5-brand" id="t5-brand-el">MILKAH SUPPLY LINE</span>
+                <span class="t5-day-badge" id="t5-day-badge">WEEKEND</span>
+              </div>
+              <div class="t5-headline">
+                <span id="t5-hl1-el">STOCK UP</span>
+                <span class="wk-accent" id="t5-hl2-el">THIS WEEKEND</span>
+              </div>
+              <div class="t5-sub" id="t5-sub-el">Best prices before the week ends</div>
+              <div class="t5-rule" id="t5-rule-el"></div>
+            </div>
+            <div class="t5-items" id="t5-items-preview"></div>
+            <div class="t5-foot" id="t5-foot-el">
+              <span class="t5-url" id="t5-url-el">WhatsApp to Order</span>
+              <div class="t5-cta" id="t5-cta-el">ORDER NOW</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cap-box"><div class="cap-lbl">📋 WhatsApp Caption</div><div class="cap-txt" id="cap-t5"></div><button class="copy-btn" onclick="cpCap('cap-t5',this)">Copy Caption</button></div>
+      <div class="sc-hint">Screenshot the card above to share</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══ DATA ═══
+const D = {
+  t1: [
+    { emoji:'🥛', name:'DAIRY & OILS', items:[{n:'Mtkenya Avocado Oil 500ml',p:'900'},{n:'Brookside',p:'672'}] },
+    { emoji:'🌾', name:'FLOUR & GRAINS', items:[{n:'Ajab',p:'1,950'},{n:'Pendo',p:'1,800'},{n:'Umoja Ngano',p:'1,800'}] },
+    { emoji:'🍜', name:'GROCERIES', items:[{n:'Indomie',p:'740'},{n:'Classic Bar',p:'1,550'}] }
+  ],
+  t2: [{n:'Salit',p:'5,000'},{n:'Raha 2kg',p:'2,244'},{n:'Lotus',p:'1,810'}],
+  t3: [{n:'Ajab',p:'1,950'},{n:'Pendo',p:'1,800'},{n:'Umoja Ngano',p:'1,800'},{n:'Lotus',p:'1,810'}],
+  t4: [{n:'Mtkenya Avocado Oil 500ml',p:'900'},{n:'Salit',p:'5,000'},{n:'Ajab',p:'1,950'},{n:'Raha 2kg',p:'2,244'},{n:'Indomie',p:'740'}],
+  t5: [
+    { emoji:'🌾', name:'FLOUR & GRAINS', items:[{n:'Ajab',p:'1,950'},{n:'Pendo',p:'1,800'},{n:'Raha 2kg',p:'2,244'}] },
+    { emoji:'🍜', name:'GROCERIES', items:[{n:'Indomie',p:'740'},{n:'Classic Bar',p:'1,550'}] }
+  ]
+};
+
+// Current brand colors
+let colors = { primary:'#D4A017', secondary:'#050608', accent:'#F5C518', text:'#000000' };
+
+// ═══ BRAND APPLY ═══
+function applyBrand() {
+  const brand = v('g-brand');
+  const tag   = v('g-tag');
+  const url   = v('g-url');
+  const app   = v('g-app');
+  const del   = v('g-del');
+
+  // Update all brand references
+  se('t1h-brand', brand); se('t1h-brand2', tag.split('·')[0].trim());
+  se('t2-logo', brand.toUpperCase());
+  se('t3-brand', brand.toUpperCase()); se('t3-tag', tag);
+  se('t4h-sub-el', brand); se('t4-brand-el', brand.toLowerCase());
+  se('t5-brand-el', brand.toUpperCase());
+
+  se('t2-url', url); se('t2-sub-el', '📲 ' + app);
+  se('t3-url', url); se('t3-app', '📲 ' + app);
+  se('t5-url-el', url);
+
+  se('t1-del-el', del); se('t4-del-el', del);
+
+  genCap();
+}
+
+// ═══ COLOR APPLY ═══
+function applyColors() {
+  colors.primary   = document.getElementById('c-primary').value;
+  colors.secondary = document.getElementById('c-secondary').value;
+  colors.accent    = document.getElementById('c-accent').value;
+  colors.text      = document.getElementById('c-text').value;
+
+  // T1 — hot deals
+  const t1h = document.getElementById('t1h-el');
+  if(t1h) { t1h.style.background = colors.primary; }
+  const t1card = document.getElementById('t1-card');
+  if(t1card) { t1card.style.background = colors.secondary; }
+  document.querySelectorAll('.t1h-brand,.t1h-title,.t1h-date').forEach(el=>el.style.color=colors.text);
+  document.querySelectorAll('.t1-cat-lbl').forEach(el=>el.style.color=colors.accent);
+  document.querySelectorAll('.t1-iprice').forEach(el=>el.style.color=colors.accent);
+  document.querySelectorAll('.t1-item').forEach(el=>{ el.style.background='rgba(255,255,255,0.04)'; });
+  const t1cta = document.getElementById('t1-cta');
+  if(t1cta) { t1cta.style.background=colors.primary; t1cta.style.color=colors.text; }
+  const t1foot = document.getElementById('t1-foot-el');
+  if(t1foot) t1foot.style.background = colors.secondary==='#050608' ? '#090C10' : shadeColor(colors.secondary, -20);
+  const t1div = document.getElementById('t1-div-el');
+  if(t1div) t1div.style.background = `linear-gradient(90deg,transparent,${colors.accent}40,transparent)`;
+
+  // T2 — flash deal
+  const t2card = document.getElementById('t2-card');
+  if(t2card) t2card.style.background = '#060204';
+  const t2burst = document.getElementById('t2-burst-el');
+  if(t2burst) t2burst.style.background = `radial-gradient(ellipse 80% 55% at 50% 30%, ${colors.accent}30 0%, transparent 55%)`;
+  const t2alarm = document.getElementById('t2-alarm-el');
+  if(t2alarm) t2alarm.style.background = colors.accent==='#F5C518' ? '#C0392B' : colors.accent;
+  document.querySelectorAll('.t2-hl .tg').forEach(el=>el.style.color=colors.accent);
+  document.querySelectorAll('.t2-hl .tr').forEach(el=>el.style.color=colors.primary);
+  const t2timer = document.getElementById('t2-timer-el');
+  if(t2timer) { t2timer.style.background='rgba(255,255,255,0.05)'; t2timer.style.border=`1px solid ${colors.accent}40`; }
+  document.querySelectorAll('.t2-tval').forEach(el=>el.style.color=colors.accent);
+  document.querySelectorAll('.t2-item').forEach(el=>{ el.style.borderLeft=`3px solid ${colors.accent}`; el.style.background='rgba(255,255,255,0.05)'; });
+  document.querySelectorAll('.t2-iprice').forEach(el=>el.style.color=colors.accent);
+  const t2url = document.getElementById('t2-url');
+  if(t2url) t2url.style.color = colors.accent;
+
+  // T3 — category
+  const t3card = document.getElementById('t3-card');
+  if(t3card) t3card.style.background = '#F5F0E8';
+  const t3strip = document.getElementById('t3-strip-el');
+  if(t3strip) { t3strip.style.background=colors.secondary; }
+  const t3brand = document.getElementById('t3-brand');
+  if(t3brand) t3brand.style.color = colors.primary;
+  const t3rib = document.getElementById('t3-ribbon-el');
+  if(t3rib) t3rib.style.background = colors.primary;
+  document.querySelectorAll('.t3-rib-title').forEach(el=>el.style.color=colors.text);
+  const t3hero = document.getElementById('t3-hero-el');
+  if(t3hero) t3hero.style.background = 'linear-gradient(135deg,#FFF8E7,#FFF0C0)';
+  document.querySelectorAll('.t3-item').forEach(el=>{ el.style.background='rgba(255,255,255,0.92)'; });
+  document.querySelectorAll('.t3-pill').forEach(el=>{ el.style.background=colors.primary; el.style.color=colors.text; });
+  const t3notice = document.getElementById('t3-notice-el');
+  if(t3notice) { t3notice.style.background=`${colors.accent}15`; t3notice.style.border=`1px solid ${colors.accent}30`; }
+  const t3url = document.getElementById('t3-url');
+  if(t3url) t3url.style.color = colors.primary;
+  const t3foot = document.getElementById('t3-foot-el');
+  if(t3foot) t3foot.style.background = colors.secondary;
+
+  // T4 — festive
+  const t4card = document.getElementById('t4-card');
+  if(t4card) t4card.style.background = shadeColor(colors.secondary, -20)||'#06080A';
+  const t4stars = document.getElementById('t4-stars-el');
+  if(t4stars) t4stars.style.backgroundImage = `radial-gradient(1px 1px at 15% 20%,${colors.accent}CC 0%,transparent 100%),radial-gradient(1px 1px at 75% 10%,${colors.accent}99 0%,transparent 100%),radial-gradient(1px 1px at 40% 55%,${colors.accent}66 0%,transparent 100%),radial-gradient(1px 1px at 85% 42%,${colors.primary}BB 0%,transparent 100%)`;
+  const t4glow = document.getElementById('t4-glow-el');
+  if(t4glow) t4glow.style.background = `radial-gradient(ellipse 90% 50% at 50% 0%,${colors.primary}30 0%,transparent 55%)`;
+  const t4badge = document.getElementById('t4h-badge-el');
+  if(t4badge) { t4badge.style.background=`${colors.primary}22`; t4badge.style.border=`1px solid ${colors.primary}44`; t4badge.style.color=colors.accent; }
+  document.querySelectorAll('.t4h-title').forEach(el=>el.style.color='#FFF');
+  document.querySelectorAll('.t4a').forEach(el=>el.style.color=colors.accent);
+  const t4rule = document.getElementById('t4h-rule-el');
+  if(t4rule) t4rule.style.background=`linear-gradient(90deg,transparent,${colors.primary},transparent)`;
+  document.querySelectorAll('.t4-item').forEach(el=>{ el.style.background='rgba(255,255,255,0.04)'; el.style.border=`1px solid ${colors.primary}22`; });
+  document.querySelectorAll('.t4-item::before').forEach(el=>el.style.background=`linear-gradient(180deg,${colors.accent},${colors.primary})`);
+  document.querySelectorAll('.t4-iprice').forEach(el=>el.style.color=colors.accent);
+  const t4foot = document.getElementById('t4-foot-el');
+  if(t4foot) t4foot.style.background='rgba(0,0,0,0.4)';
+  document.querySelectorAll('.t4-greeting').forEach(el=>el.style.color=colors.accent);
+  const t4cta = document.getElementById('t4-cta-el');
+  if(t4cta) { t4cta.style.background=colors.primary; t4cta.style.color=colors.text; }
+
+  // T5 — weekend
+  const t5card = document.getElementById('t5-card');
+  if(t5card) t5card.style.background = colors.secondary;
+  const t5top = document.getElementById('t5-top-el');
+  if(t5top) t5top.style.borderBottom=`none`;
+  document.querySelectorAll('.t5-brand,.t5-hl1-el,#t5-hl1-el').forEach(el=>el.style.color='rgba(255,255,255,0.6)');
+  const t5hl2 = document.getElementById('t5-hl2-el');
+  if(t5hl2) t5hl2.style.color = colors.accent;
+  const t5badge = document.getElementById('t5-day-badge');
+  if(t5badge) { t5badge.style.background=colors.primary; t5badge.style.color=colors.text; }
+  const t5rule = document.getElementById('t5-rule-el');
+  if(t5rule) t5rule.style.background=`linear-gradient(90deg,${colors.primary},${colors.accent}44)`;
+  document.querySelectorAll('.t5-cat-head').forEach(el=>el.style.color=`${colors.accent}99`);
+  document.querySelectorAll('.t5-item').forEach(el=>{ el.style.background='rgba(255,255,255,0.04)'; el.style.border=`1px solid rgba(255,255,255,0.06)`; });
+  document.querySelectorAll('#t5-items-preview .t5-iprice').forEach(el=>el.style.color=colors.accent);
+  const t5foot = document.getElementById('t5-foot-el');
+  if(t5foot) { t5foot.style.background=shadeColor(colors.secondary,-25)||'#000'; t5foot.style.borderTop=`1px solid ${colors.primary}22`; }
+  const t5url = document.getElementById('t5-url-el');
+  if(t5url) t5url.style.color = colors.primary;
+  const t5cta = document.getElementById('t5-cta-el');
+  if(t5cta) { t5cta.style.background=colors.primary; t5cta.style.color=colors.text; }
+}
+
+function shadeColor(hex, pct) {
+  try {
+    const n = parseInt(hex.slice(1),16);
+    const r = Math.min(255,Math.max(0,((n>>16)&255)+pct));
+    const g = Math.min(255,Math.max(0,((n>>8)&255)+pct));
+    const b = Math.min(255,Math.max(0,(n&255)+pct));
+    return `rgb(${r},${g},${b})`;
+  } catch(e) { return null; }
+}
+
+// ═══ RENDER CATEGORIES (t1, t5) ═══
+function renderCatRows(tpl) {
+  const container = document.getElementById(`${tpl}-cats`);
+  if(!container) return;
+  container.innerHTML = '';
+  D[tpl].forEach((cat, ci) => {
+    const cb = document.createElement('div');
+    cb.className = 'cat-block';
+    cb.innerHTML = `
+      <div class="cat-head">
+        <input class="cat-emoji" value="${cat.emoji}" maxlength="2"
+          oninput="D['${tpl}'][${ci}].emoji=this.value;renderPreview('${tpl}');genCap()">
+        <input class="cat-name" value="${cat.name}"
+          oninput="D['${tpl}'][${ci}].name=this.value;renderPreview('${tpl}');genCap()">
+      </div>
+      <div id="${tpl}-cat-${ci}-items"></div>
+      <button class="add-btn" onclick="addItem('${tpl}',${ci})">+ Add Product</button>
+    `;
+    container.appendChild(cb);
+    renderItems(tpl, ci);
+  });
+}
+
+function renderItems(tpl, ci) {
+  const container = document.getElementById(`${tpl}-cat-${ci}-items`);
+  if(!container) return;
+  container.innerHTML = '';
+  D[tpl][ci].items.forEach((item, ii) => {
+    const row = document.createElement('div');
+    row.className = 'prod-row';
+    row.innerHTML = `
+      <input value="${item.n}" placeholder="Product name"
+        oninput="D['${tpl}'][${ci}].items[${ii}].n=this.value;renderPreview('${tpl}');genCap()">
+      <input class="pri" value="${item.p}" placeholder="Price"
+        oninput="D['${tpl}'][${ci}].items[${ii}].p=this.value;renderPreview('${tpl}');genCap()">
+      <button class="del-btn" onclick="D['${tpl}'][${ci}].items.splice(${ii},1);renderCatRows('${tpl}');renderPreview('${tpl}')">×</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function addItem(tpl, ci) { D[tpl][ci].items.push({n:'',p:''}); renderCatRows(tpl); renderPreview(tpl); }
+function addCat(tpl) { D[tpl].push({emoji:'📦',name:'NEW CATEGORY',items:[{n:'',p:''}]}); renderCatRows(tpl); }
+
+// ═══ RENDER SIMPLE PROD ROWS (t2, t3, t4) ═══
+function renderProdRows(tpl) {
+  const container = document.getElementById(`${tpl}-prods`);
+  if(!container) return;
+  container.innerHTML = '';
+  D[tpl].forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'prod-row';
+    row.innerHTML = `
+      <input value="${item.n}" placeholder="Product name"
+        oninput="D['${tpl}'][${i}].n=this.value;renderPreview('${tpl}');genCap()">
+      <input class="pri" value="${item.p}" placeholder="Price"
+        oninput="D['${tpl}'][${i}].p=this.value;renderPreview('${tpl}');genCap()">
+      <button class="del-btn" onclick="D['${tpl}'].splice(${i},1);renderProdRows('${tpl}');renderPreview('${tpl}')">×</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function addProd(tpl) { D[tpl].push({n:'',p:''}); renderProdRows(tpl); }
+
+// ═══ RENDER PREVIEWS ═══
+function renderPreview(tpl) {
+  if(tpl==='t1') renderT1();
+  if(tpl==='t2') renderT2();
+  if(tpl==='t3') renderT3();
+  if(tpl==='t4') renderT4();
+  if(tpl==='t5') renderT5();
+  genCap();
+  setTimeout(applyColors, 50);
+}
+
+function renderT1() {
+  const body = document.getElementById('t1-body-preview');
+  if(!body) return;
+  let html = '';
+  D.t1.forEach(cat => {
+    const items = cat.items.filter(i=>i.n);
+    if(!items.length) return;
+    html += `<div class="t1-cat">
+      <div class="t1-cat-lbl">${cat.emoji} ${cat.name}</div>
+      <div class="t1-items">`;
+    items.forEach(it => {
+      html += `<div class="t1-item"><span class="t1-iname">${it.n}</span><div><span class="t1-iprice">${it.p}</span><span class="t1-ikes"> KSh</span></div></div>`;
+    });
+    html += '</div></div>';
+  });
+  body.innerHTML = html;
+}
+
+function renderT2() {
+  const c = document.getElementById('t2-items-preview');
+  if(!c) return;
+  c.innerHTML = D.t2.filter(i=>i.n).map(it=>`
+    <div class="t2-item">
+      <span class="t2-fire">🔥</span>
+      <span class="t2-iname">${it.n}</span>
+      <div class="t2-ipc"><div class="t2-iprice">${it.p}</div><div class="t2-ikes">KSh</div></div>
+    </div>`).join('');
+}
+
+function renderT3() {
+  const c = document.getElementById('t3-items-preview');
+  if(!c) return;
+  c.innerHTML = D.t3.filter(i=>i.n).map(it=>`
+    <div class="t3-item">
+      <span class="t3-check">✅</span>
+      <span class="t3-iname">${it.n}</span>
+      <span class="t3-pill">${it.p}</span>
+    </div>`).join('');
+}
+
+function renderT4() {
+  const c = document.getElementById('t4-items-preview');
+  if(!c) return;
+  c.innerHTML = D.t4.filter(i=>i.n).map(it=>`
+    <div class="t4-item">
+      <span class="t4-iname">${it.n}</span>
+      <div class="t4-iright"><div class="t4-iprice">${it.p}</div><div class="t4-ikes">KSh</div></div>
+    </div>`).join('');
+}
+
+function renderT5() {
+  const c = document.getElementById('t5-items-preview');
+  if(!c) return;
+  let html = '';
+  D.t5.forEach(cat => {
+    const items = cat.items.filter(i=>i.n);
+    if(!items.length) return;
+    html += `<div class="t5-cat-head">${cat.emoji} ${cat.name}</div>`;
+    items.forEach(it => {
+      html += `<div class="t5-item"><span class="t5-iname">${it.n}</span><div><span class="t5-iprice">${it.p}</span><span class="t5-ikes"> KSh</span></div></div>`;
+    });
+  });
+  c.innerHTML = html;
+}
+
+// ═══ CAPTIONS ═══
+function genCap() {
+  const brand = v('g-brand');
+  const url   = v('g-url');
+  const del   = v('g-del');
+
+  // T1
+  let c1 = `🔥 *${v('t1-title')}*\n📅 ${v('t1-date')}\n`;
+  D.t1.forEach(cat => {
+    const items = cat.items.filter(i=>i.n);
+    if(items.length) { c1 += `\n${cat.emoji} *${cat.name}*\n`; items.forEach(i=>{ c1+=`• ${i.n} — KSh ${i.p}\n`; }); }
+  });
+  c1 += `\n🛒 Order → *${url}*\n${del}\n\n_Prices valid today. Subject to availability._`;
+  sc('cap-t1', c1);
+
+  // T2
+  let c2 = `⚡ *FLASH DEAL — TODAY ONLY*\n\n🔥 Limited stock — first come, first served!\n\n`;
+  D.t2.filter(i=>i.n).forEach(i=>{ c2+=`🔥 ${i.n} — KSh ${i.p}\n`; });
+  c2 += `\n📲 Order → *${url}*\n\n_⏳ Offer ends today._`;
+  sc('cap-t2', c2);
+
+  // T3
+  const cat3 = v('t3-catname');
+  let c3 = `🛒 *${cat3} DEALS*\n\nFresh stock available — order before it runs low 👆\n\n`;
+  D.t3.filter(i=>i.n).forEach(i=>{ c3+=`✅ ${i.n} — KSh ${i.p}\n`; });
+  c3 += `\n📲 Order → *${url}*\n${del}\n\n_Subject to availability._`;
+  sc('cap-t3', c3);
+
+  // T4
+  const occ = v('t4-occasion');
+  const greet = v('t4-greeting');
+  let c4 = `✨ *${occ.toUpperCase()} SPECIAL OFFERS*\n\n${greet}\n\nCelebrate with the best prices:\n\n`;
+  D.t4.filter(i=>i.n).forEach(i=>{ c4+=`✅ ${i.n} — KSh ${i.p}\n`; });
+  c4 += `\n📲 Order → *${url}*\n${del}\n\n_Prices valid today. Subject to availability._`;
+  sc('cap-t4', c4);
+
+  // T5
+  let c5 = `🗓 *WEEKEND SPECIAL OFFERS*\n\nStock up before the week ends!\n\n`;
+  D.t5.forEach(cat => {
+    const items = cat.items.filter(i=>i.n);
+    if(items.length) { c5+=`${cat.emoji} *${cat.name}*\n`; items.forEach(i=>{ c5+=`• ${i.n} — KSh ${i.p}\n`; }); c5+='\n'; }
+  });
+  c5 += `📲 Order → *${url}*\n${del}\n\n_Weekend prices. Subject to availability._`;
+  sc('cap-t5', c5);
+}
+
+// ═══ UTILS ═══
+function v(id) { const el=document.getElementById(id); return el?el.value:''; }
+function u(id, val) { const el=document.getElementById(id); if(el) el.textContent=val; }
+function se(id, val) { const el=document.getElementById(id); if(el) el.textContent=val; }
+function sc(id, val) { const el=document.getElementById(id); if(el) el.textContent=val; }
+
+function sw(tpl, btn) {
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['t1','t2','t3','t4','t5'].forEach(t => {
+    const inp = document.getElementById('inp-'+t);
+    const prev = document.getElementById('prev-'+t);
+    if(inp) inp.style.display = t===tpl?'':'none';
+    if(prev) prev.classList.toggle('active', t===tpl);
+  });
+}
+
+function cpCap(id, btn) {
+  const text = document.getElementById(id)?.textContent||'';
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='✓ Copied!'; btn.classList.add('ok');
+    setTimeout(()=>{ btn.textContent='Copy Caption'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+// ═══ INIT ═══
+function init() {
+  renderCatRows('t1');
+  renderProdRows('t2');
+  renderProdRows('t3');
+  renderProdRows('t4');
+  renderCatRows('t5');
+  ['t1','t2','t3','t4','t5'].forEach(renderPreview);
+  applyBrand();
+  applyColors();
+}
+
+init();
+</script>
+</body>
+</html>
